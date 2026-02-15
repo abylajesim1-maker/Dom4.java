@@ -1,0 +1,145 @@
+import java.util.Scanner;
+
+interface IVehicle {
+    void drive();
+    void refuel();
+}
+
+class Car implements IVehicle {
+    private String brand, model, fuelType;
+    public Car(String brand, String model, String fuelType) {
+        this.brand = brand; this.model = model; this.fuelType = fuelType;
+    }
+    @Override
+    public void drive() { System.out.println("Автомобиль " + brand + " " + model + " едет."); }
+    @Override
+    public void refuel() { System.out.println("Заправка автомобиля топливом: " + fuelType); }
+}
+
+class Motorcycle implements IVehicle {
+    private String type; 
+    private int engineVolume;
+    public Motorcycle(String type, int engineVolume) { this.type = type; this.engineVolume = engineVolume; }
+    @Override
+    public void drive() { System.out.println("Мотоцикл (" + type + ") едет."); }
+    @Override
+    public void refuel() { System.out.println("Заправка мотоцикла. Объем двигателя: " + engineVolume + "cc"); }
+}
+
+class Truck implements IVehicle {
+    private double capacity; private int axles;
+    public Truck(double capacity, int axles) { this.capacity = capacity; this.axles = axles; }
+    @Override
+    public void drive() { System.out.println("Грузовик едет с грузоподъемностью " + capacity + " тонн."); }
+    @Override
+    public void refuel() { System.out.println("Заправка грузовика. Осей: " + axles); }
+}
+
+class Bus implements IVehicle {
+    private int seats; private boolean isElectric;
+    public Bus(int seats, boolean isElectric) { this.seats = seats; this.isElectric = isElectric; }
+    @Override
+    public void drive() { System.out.println("Автобус едет. Мест: " + seats); }
+    @Override
+    public void refuel() { System.out.println(isElectric ? "Зарядка электробуса" : "Заправка автобуса"); }
+}
+
+class ElectricScooter implements IVehicle {
+    private int batteryCapacity;
+    public ElectricScooter(int batteryCapacity) { this.batteryCapacity = batteryCapacity; }
+    @Override
+    public void drive() { System.out.println("Электросамокат едет."); }
+    @Override
+    public void refuel() { System.out.println("Зарядка электросамоката. Батарея: " + batteryCapacity + " мАч"); }
+}
+
+abstract class VehicleFactory {
+    public abstract IVehicle createVehicle();
+}
+
+class CarFactory extends VehicleFactory {
+    private String brand, model, fuelType;
+    public CarFactory(String brand, String model, String fuelType) { this.brand = brand; this.model = model; this.fuelType = fuelType; }
+    @Override
+    public IVehicle createVehicle() { return new Car(brand, model, fuelType); }
+}
+
+class MotorcycleFactory extends VehicleFactory {
+    private String type; private int engineVolume;
+    public MotorcycleFactory(String type, int engineVolume) { this.type = type; this.engineVolume = engineVolume; }
+    @Override
+    public IVehicle createVehicle() { return new Motorcycle(type, engineVolume); }
+}
+
+class TruckFactory extends VehicleFactory {
+    private double capacity; private int axles;
+    public TruckFactory(double capacity, int axles) { this.capacity = capacity; this.axles = axles; }
+    @Override
+    public IVehicle createVehicle() { return new Truck(capacity, axles); }
+}
+
+class BusFactory extends VehicleFactory {
+    private int seats; private boolean isElectric;
+    public BusFactory(int seats, boolean isElectric) { this.seats = seats; this.isElectric = isElectric; }
+    @Override
+    public IVehicle createVehicle() { return new Bus(seats, isElectric); }
+}
+
+class ElectricScooterFactory extends VehicleFactory {
+    private int batteryCapacity;
+    public ElectricScooterFactory(int batteryCapacity) { this.batteryCapacity = batteryCapacity; }
+    @Override
+    public IVehicle createVehicle() { return new ElectricScooter(batteryCapacity); }
+}
+
+public class Dom4 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        VehicleFactory factory = null;
+
+        System.out.println("Выберите транспорт:");
+        System.out.println("1 - Car");
+        System.out.println("2 - Motorcycle");
+        System.out.println("3 - Truck");
+        System.out.println("4 - Bus");
+        System.out.println("5 - Electric Scooter");
+
+        int choice = sc.nextInt();
+        sc.nextLine();
+
+        switch (choice) {
+            case 1 -> {
+                System.out.print("Марка: "); String brand = sc.nextLine();
+                System.out.print("Модель: "); String model = sc.nextLine();
+                System.out.print("Тип топлива: "); String fuel = sc.nextLine();
+                factory = new CarFactory(brand, model, fuel);
+            }
+            case 2 -> {
+                System.out.print("Тип мотоцикла: "); String type = sc.nextLine();
+                System.out.print("Объем двигателя: "); int volume = sc.nextInt();
+                factory = new MotorcycleFactory(type, volume);
+            }
+            case 3 -> {
+                System.out.print("Грузоподъемность (тонн): "); double capacity = sc.nextDouble();
+                System.out.print("Количество осей: "); int axles = sc.nextInt();
+                factory = new TruckFactory(capacity, axles);
+            }
+            case 4 -> {
+                System.out.print("Количество мест: "); int seats = sc.nextInt();
+                System.out.print("Электрический? (true/false): "); boolean isElectric = sc.nextBoolean();
+                factory = new BusFactory(seats, isElectric);
+            }
+            case 5 -> {
+                System.out.print("Емкость батареи: "); int battery = sc.nextInt();
+                factory = new ElectricScooterFactory(battery);
+            }
+            default -> System.out.println("Неверный выбор!");
+        }
+
+        if (factory != null) {
+            IVehicle vehicle = factory.createVehicle();
+            vehicle.drive();
+            vehicle.refuel();
+        }
+    }
+}
